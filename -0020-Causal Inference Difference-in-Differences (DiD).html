@@ -1,0 +1,63 @@
+<div class="container">
+    <h1>Causal Inference: Difference-in-Differences (DiD)</h1>
+    <p class="explanation">
+        <strong>Method:</strong> Difference-in-Differences (DiD) is a quasi-experimental method used to estimate a causal effect by observing a 'Treated' group (received program) and a 'Control' group (did not) before and after the 'Treatment' (program launch). It isolates the effect by removing pre-existing trends. 
+    </p>
+
+    <label for="c_before">1. Control Group Churn Rate (Before Program, %):</label>
+    <input type="number" id="c_before" value="10" min="1" max="30" step="1">
+    
+    <label for="c_after">2. Control Group Churn Rate (After Program, %):</label>
+    <input type="number" id="c_after" value="12" min="1" max="30" step="1">
+
+    <label for="t_before">3. Treated Group Churn Rate (Before Program, %):</label>
+    <input type="number" id="t_before" value="11" min="1" max="30" step="1">
+
+    <label for="t_after">4. Treated Group Churn Rate (After Program, %):</label>
+    <input type="number" id="t_after" value="8" min="1" max="30" step="1">
+
+    <button onclick="calculateDiD()">Calculate Program's Causal Effect</button>
+    <div id="result_did"></div>
+</div>
+
+<script>
+// --- Difference-in-Differences (DiD) in JavaScript ---
+
+function calculateDiD() {
+    const c_b = parseFloat(document.getElementById('c_before').value) / 100;
+    const c_a = parseFloat(document.getElementById('c_after').value) / 100;
+    const t_b = parseFloat(document.getElementById('t_before').value) / 100;
+    const t_a = parseFloat(document.getElementById('t_after').value) / 100;
+
+    // 1. Difference 1: Control Group Trend
+    // Trend = (Control After) - (Control Before)
+    const diff_control = c_a - c_b;
+    
+    // 2. Difference 2: Treated Group Change
+    // Change = (Treated After) - (Treated Before)
+    const diff_treated = t_a - t_b;
+    
+    // 3. Difference-in-Differences (The Causal Effect)
+    // DiD = (Treated Change) - (Control Trend)
+    const did_effect = diff_treated - diff_control;
+    const effect_percent = (-did_effect * 100).toFixed(1); // Negative DiD means the program worked
+
+    const resultDiv = document.getElementById('result_did');
+    
+    let message = `<h2>CAUSAL INFERENCE REPORT (DiD)</h2>`;
+    message += `<p>Control Group Trend (Churn $\Delta$): ${(-diff_control * 100).toFixed(1)}%</p>`;
+    message += `<p>Treated Group Change (Churn $\Delta$): ${(-diff_treated * 100).toFixed(1)}%</p>`;
+    
+    message += `<p><strong>Estimated Causal Effect (DiD): <span style="font-size: 1.5em; color: ${did_effect < 0 ? 'green' : 'red'};">${effect_percent}% Reduction in Churn</span></strong></p>`;
+
+    if (did_effect < 0) {
+        message += `<p><strong>CONCLUSION: PROGRAM IS EFFECTIVE.</strong> The mandatory tutoring program caused a **${effect_percent}%** net reduction in churn, controlling for the general upward trend in churn (from 10% to 12% in the Control group). **Action:** Validate and expand the program.</p>`;
+    } else {
+        message += `<p><strong>CONCLUSION: PROGRAM IS INEFFECTIVE/HARMFUL.</strong> The program either had no measurable effect or was harmful (churn rate increased more than the background trend). **Action:** Suspend the program immediately and reallocate the budget.</p>`;
+    }
+
+    document.getElementById('result_did').innerHTML = message;
+}
+</script>
+</body>
+</html>
